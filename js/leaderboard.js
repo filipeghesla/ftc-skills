@@ -1,0 +1,120 @@
+(async () => {
+  await initPage('leaderboard');
+  $('#monthly-prize').textContent = CFG.MONTHLY_PRIZE;
+  const medalColors = ['var(--gold)', 'var(--silver)', 'var(--bronze)'];
+  $('#final-prize').innerHTML = CFG.FINAL_PRIZES.map((v, i) =>
+    `<div><span class="m" style="background:${medalColors[i]}">${i + 1}</span><span class="v">${esc(v)}</span></div>`).join('');
+  $('#cta-send').innerHTML = `${icon('upload')} Enviar vídeo`;
+  $$('[data-icon]').forEach(b => b.insertAdjacentHTML('afterbegin', icon(b.dataset.icon)));
+
+  // contagem regressiva + anel de progresso da temporada
+  const start = new Date(CFG.SEASON_START + 'T00:00:00-03:00');
+  const tick = () => {
+    const total = deadlineDate() - start, done = Date.now() - start;
+    const pct = Math.max(0, Math.min(1, done / total));
+    $('#ring-prog').setAttribute('stroke-dashoffset', (314.16 * (1 - pct)).toFixed(1));
+    $('#ring-pct').textContent = `${Math.round(pct * 100)}%`;
+    const days = Math.max(0, Math.ceil((deadlineDate() - Date.now()) / 864e5));
+    $('#days-left').innerHTML = `${days}<small>${days === 1 ? 'dia' : 'dias'}</small>`;
+    $('#countdown').textContent = isClosed() ? 'Envios encerrados' : `Faltam ${countdownText()} para o fim dos envios`;
+  };
+  tick(); setInterval(tick, 60000);
+
+  // meses do torneio (do início até hoje / prazo final)
+  const nowP = brtParts();
+  const allMonths = CFG.PRIZE_MONTHS.map(s => { const [y, m] = s.split('-').map(Number); return { y, m: m - 1 }; });
+  const started = allMonths.filter(({ y, m }) => y < nowP.y || (y === nowP.y && m <= nowP.m));
+  const months = started.length ? started : allMonths.slice(0, 1);
+  let month = months[months.length - 1];
+  const chips = $('#month-chips');
+  const renderChips = () => {
+    chips.innerHTML = months.map(({ y, m }) =>
+      `<button class="chip ${y === month.y && m === month.m ? 'active' : ''}" data-ym="${y}-${m}">${icon('calendar')} ${MONTHS[m]} ${y}</button>`).join('');
+  };
+
+  let rows = [];
+  let tab = 'br';
+  const board = $('#board');
+
+  try {
+    rows = await fetchApproved();
+  } catch (e) {
+    board.innerHTML = `<div class="alert error">Não foi possível carregar o ranking: ${esc(e.message)}</div>`;
+    return;
+  }
+
+  const all = bestPerTeam(rows);
+  $('#count-br').textContent = all.filter(r => r.team.country === 'BR').length;
+  $('#count-all').textContent = all.length;
+
+  const playBtn = (r) => `<button class="play" title="Assistir" aria-label="Assistir vídeo" data-video="${esc(r.youtube_id)}" data-title="#${r.team.team_number} ${esc(r.team.team_name)} · ${r.official_score} pts">${icon('play')}</button>`;
+  const noPrize = t => (t.country !== 'BR' ? '<span class="badge noprize" title="Equipes de fora do Brasil não concorrem às premiações">sem premiação</span>' : '');
+
+  function render() {
+    let list, hint;
+    chips.classList.toggle('hidden', tab !== 'month');
+    if (tab === 'br') {
+      list = all.filter(r => r.team.country === 'BR');
+      hint = 'Melhor pontuação aprovada de cada equipe brasileira. Os 3 primeiros em 11/03/2027 recebem as premiações StemOS.';
+    } else if (tab === 'global') {
+      list = all;
+      hint = 'Todas as equipes, de qualquer país. Equipes de fora do Brasil aparecem no ranking, mas não concorrem às premiações.';
+    } else {
+      renderChips();
+      const [a, b] = monthRangeBRT(month.y, month.m);
+      list = bestPerTeam(rows.filter(r => r.team?.country === 'BR' && new Date(r.created_at) >= a && new Date(r.created_at) < b));
+      hint = `Melhor vídeo aprovado de cada equipe brasileira enviado em ${MONTHS[month.m].toLowerCase()} de ${month.y}. O líder no fim do mês ganha: ${CFG.MONTHLY_PRIZE}. Há prêmio mensal em dezembro, janeiro e fevereiro.`;
+    }
+    $('#board-hint').textContent = hint;
+
+    if (!list.length) {
+      board.innerHTML = `<div class="empty">Nenhuma pontuação aprovada ainda.<br><br><a class="btn" href="enviar.html">${icon('upload')} Seja o primeiro a enviar</a></div>`;
+      return;
+    }
+
+    const top = list.slice(0, 3), rest = list.slice(3);
+    const places = ['1º lugar', '2º lugar', '3º lugar'];
+    const prizeFor = (r, i) => {
+      if (r.team.country !== 'BR') return '';
+      if (tab === 'month') return i === 0 ? '<span class="pill prize">Voucher R$ 200</span>' : '';
+      const brPos = tab === 'br' ? i : all.filter(x => x.team.country === 'BR').indexOf(r);
+      return brPos >= 0 && brPos < 3 ? `<span class="pill prize">Voucher ${esc(CFG.FINAL_PRIZES[brPos])}</span>` : '';
+    };
+    board.innerHTML = `
+      <div class="podium">${top.map((r, i) => `
+        <div class="card p${i + 1}">
+          <div class="top"><div class="place"><span class="medal">${i + 1}</span>${places[i]} ${prizeFor(r, i)}</div>${playBtn(r)}</div>
+          <div class="pts">${r.official_score}<small>pts</small></div>
+          <div class="team-cell">
+            <div class="line1"><span class="num-chip">#${r.team.team_number}</span><span class="name">${esc(r.team.team_name)}</span>${noPrize(r.team)}</div>
+            <div class="loc">${teamLocation(r.team)} · ${fmtDay(r.played_on)}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+      ${rest.length ? `<div class="card list">${rest.map((r, i) => `
+        <div class="row">
+          <div class="pos">${i + 4}</div>
+          <div class="team-cell">
+            <div class="line1"><span class="num-chip">#${r.team.team_number}</span><span class="name">${esc(r.team.team_name)}</span>${noPrize(r.team)}</div>
+            <div class="loc">${teamLocation(r.team)}</div>
+          </div>
+          <div class="date">${fmtDay(r.played_on)}</div>
+          <div class="pts">${r.official_score}<small>pts</small></div>
+          ${playBtn(r)}
+        </div>`).join('')}</div>` : ''}`;
+  }
+
+  $$('.tabs button').forEach(b => b.addEventListener('click', () => {
+    $$('.tabs button').forEach(x => x.classList.toggle('active', x === b));
+    tab = b.dataset.tab; render();
+  }));
+  chips.addEventListener('click', e => {
+    const c = e.target.closest('[data-ym]'); if (!c) return;
+    const [y, m] = c.dataset.ym.split('-').map(Number); month = { y, m }; render();
+  });
+  board.addEventListener('click', e => {
+    const btn = e.target.closest('[data-video]');
+    if (btn) openVideo(btn.dataset.video, btn.dataset.title);
+  });
+  render();
+})();
