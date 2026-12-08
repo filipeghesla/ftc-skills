@@ -178,8 +178,13 @@ async function initPage(active) {
     </div></div>`;
   $('#site-footer').outerHTML = `
     <footer class="site-footer"><div class="container">
-      <div>FTC Skills · Temporada 2026–27 · Premiação StemOS${CFG.INSTAGRAM_URL ? ` · <a href="${esc(CFG.INSTAGRAM_URL)}" target="_blank" rel="noopener">Instagram</a>` : ''}</div>
-      <div>Torneio independente, sem afiliação oficial com a <i>FIRST</i>®.</div>
+      <a class="sponsor" href="https://stemos.com.br" target="_blank" rel="noopener" aria-label="stemOS, patrocinadora da premiação">
+        <span>Premiação</span><img src="img/stemos-logo.png" alt="stemOS · Next Level Robotics" width="124" height="50">
+      </a>
+      <div class="foot-text">
+        <div>FTC Skills · Temporada 2026–27${CFG.INSTAGRAM_URL ? ` · <a href="${esc(CFG.INSTAGRAM_URL)}" target="_blank" rel="noopener">Instagram</a>` : ''}</div>
+        <div>Torneio independente, sem afiliação oficial com a <i>FIRST</i>®.</div>
+      </div>
     </div></footer>`;
   return { session, admin };
 }

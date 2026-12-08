@@ -55,7 +55,7 @@
     chips.classList.toggle('hidden', tab !== 'month');
     if (tab === 'br') {
       list = all.filter(r => r.team.country === 'BR');
-      hint = 'Melhor pontuação aprovada de cada equipe brasileira. Os 3 primeiros em 11/03/2027 recebem as premiações StemOS.';
+      hint = 'Melhor pontuação aprovada de cada equipe brasileira. Os 3 primeiros em 11/03/2027 recebem as premiações stemOS.';
     } else if (tab === 'global') {
       list = all;
       hint = 'Todas as equipes, de qualquer país. Equipes de fora do Brasil aparecem no ranking, mas não concorrem às premiações.';
@@ -63,7 +63,12 @@
       renderChips();
       const [a, b] = monthRangeBRT(month.y, month.m);
       list = bestPerTeam(rows.filter(r => r.team?.country === 'BR' && new Date(r.created_at) >= a && new Date(r.created_at) < b));
-      hint = `Melhor vídeo aprovado de cada equipe brasileira enviado em ${MONTHS[month.m].toLowerCase()} de ${month.y}. O líder no fim do mês ganha: ${CFG.MONTHLY_PRIZE}. Há prêmio mensal em dezembro, janeiro e fevereiro.`;
+      const closeDay = month.m === 11 ? `01/01/${month.y + 1}` : `01/${String(month.m + 2).padStart(2, '0')}/${month.y}`;
+      const closed = Date.now() >= b.getTime();
+      hint = `Melhor vídeo aprovado de cada equipe brasileira enviado em ${MONTHS[month.m].toLowerCase()} de ${month.y}. ` +
+        (closed
+          ? `Mês encerrado: fechou em ${closeDay} para avaliação. O ranking pode mudar até a organização concluir a revisão e anunciar o líder.`
+          : `Valem os envios até 23:59 do último dia. O mês fecha para avaliação em ${closeDay}. Prêmio do líder: ${CFG.MONTHLY_PRIZE}.`);
     }
     $('#board-hint').textContent = hint;
 

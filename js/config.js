@@ -15,8 +15,8 @@ window.FTC_CONFIG = {
   WEEKLY_LIMIT: 3,                        // também definido em supabase/schema.sql
 
   // Premiação (só equipes do Brasil são elegíveis)
-  MONTHLY_PRIZE: 'Voucher de R$ 200 na StemOS + destaque nas redes sociais',
+  MONTHLY_PRIZE: 'Voucher de R$ 200 na stemOS + destaque nas redes sociais',
   PRIZE_MONTHS: ['2026-12', '2027-01', '2027-02'],   // meses com prêmio de líder do mês
-  FINAL_PRIZES: ['R$ 1.000', 'R$ 500', 'R$ 300'],    // vouchers StemOS para 1º, 2º e 3º no prazo final
+  FINAL_PRIZES: ['R$ 1.000', 'R$ 500', 'R$ 300'],    // vouchers stemOS para 1º, 2º e 3º no prazo final
   INSTAGRAM_URL: '', // ex.: 'https://instagram.com/seu_perfil'
 };
