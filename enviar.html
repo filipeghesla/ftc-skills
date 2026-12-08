@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FTC Skills — Enviar vídeo</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container" style="max-width:760px">
+    <h2>Enviar vídeo</h2>
+    <div id="gate"></div>
+
+    <form id="submit-form" class="hidden">
+      <div class="card">
+        <div class="toolbar" style="margin:0 0 10px">
+          <div><strong id="team-label"></strong><div class="small muted" id="quota-text"></div><div class="quota" id="quota"></div></div>
+          <div class="small muted" id="deadline-text"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Vídeo e partida</h3>
+        <div class="field">
+          <label for="video_url">Link do vídeo no YouTube *</label>
+          <input id="video_url" type="url" required placeholder="https://youtu.be/..." maxlength="300">
+          <div class="small muted" style="margin-top:6px">Suba o vídeo no YouTube como <b>não listado</b> ou <b>público</b> (não use "privado") e cole o link aqui.</div>
+        </div>
+        <div id="preview" class="field"></div>
+        <div class="grid-2">
+          <div class="field"><label for="team_name">Nome da equipe *</label><input id="team_name" type="text" required minlength="2" maxlength="80"></div>
+          <div class="field"><label for="team_number">Número da equipe *</label><input id="team_number" type="number" required min="1" max="999999">
+            <div class="small muted" style="margin-top:6px">Precisa ser o mesmo número que aparece no robô no vídeo.</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="claimed_score">Pontuação realizada *</label><input id="claimed_score" type="number" min="0" max="9999" required></div>
+          <div class="field"><label for="played_on">Data da partida *</label><input id="played_on" type="date" required></div>
+        </div>
+        <div class="field"><label for="notes">Observações <span class="muted">(opcional)</span></label><textarea id="notes" maxlength="1000" placeholder="Ex.: penalidades, detalhes que ajudam na revisão"></textarea></div>
+      </div>
+
+      <div class="card">
+        <h3>Responsável pelo envio</h3>
+        <p class="small muted" style="margin-top:0">Usamos só para falar com a equipe sobre o envio e a premiação. Esses dados não aparecem no site.</p>
+        <div class="field"><label for="contact_name">Nome completo *</label><input id="contact_name" type="text" required minlength="2" maxlength="100" autocomplete="name"></div>
+        <div class="grid-2">
+          <div class="field"><label for="contact_email">E-mail *</label><input id="contact_email" type="email" required maxlength="160" autocomplete="email"></div>
+          <div class="field"><label for="contact_phone">Telefone / WhatsApp *</label><input id="contact_phone" type="tel" required maxlength="25" placeholder="(65) 99999-9999" autocomplete="tel"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Declarações</h3>
+        <label class="check"><input type="checkbox" id="d_score" required> <span>Declaro que a <b>pontuação informada é verdadeira</b> e corresponde ao placar mostrado no vídeo.</span></label>
+        <label class="check"><input type="checkbox" id="d_edits" required> <span>Declaro que o vídeo <b>não tem nenhuma edição</b>: é uma gravação contínua, sem cortes, aceleração ou efeitos, feita por <b>uma única câmera</b> mostrando a <b>arena inteira</b> e uma <b>tela com o placar e o cronômetro</b>.</span></label>
+        <label class="check"><input type="checkbox" id="d_robot" required> <span>Declaro que o <b>número da equipe no robô</b> é o mesmo número informado neste envio, e que a partida é da nossa equipe jogando sozinha.</span></label>
+        <label class="check"><input type="checkbox" id="d_core" required> <span>Declaro que a partida e este envio respeitam os <b>Core Values da <i>FIRST</i></b>, incluindo o Gracious Professionalism®.</span></label>
+        <label class="check"><input type="checkbox" id="d_video" required> <span><b>Autorizo o uso do vídeo</b> pela organização do FTC Skills e pela StemOS: exibição pública no leaderboard e divulgação em sites e redes sociais, sem fins de venda. Confirmo que tenho permissão das pessoas que aparecem no vídeo (e dos responsáveis legais, no caso de menores de idade).</span></label>
+        <p class="small muted">Lembrete: todo envio conta no limite de <span class="limit"></span> por semana, mesmo se for reprovado. Veja as <a href="regras.html" target="_blank">regras completas</a>.</p>
+        <button class="btn accent" type="submit" id="send">Enviar para revisão</button>
+        <div id="msg" class="hidden"></div>
+      </div>
+    </form>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/submit.js"></script>
+</body>
+</html>

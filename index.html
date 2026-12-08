@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FTC Skills — Leaderboard</title>
+  <meta name="description" content="Torneio online de FTC: envie o vídeo da sua melhor partida solo e dispute o leaderboard do Brasil e global.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <section class="hero">
+      <h1>FTC <b>Skills</b></h1>
+      <p class="lead">Grave sua melhor partida jogando sozinho, envie o link do vídeo e dispute o topo do ranking. Todos os vídeos são revisados pela organização e ficam públicos aqui.</p>
+      <div class="stats">
+        <div class="stat countdown">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="50"/><circle class="prog" id="ring-prog" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/><text x="60" y="62" id="ring-pct">0%</text><text class="s" x="60" y="76">da temporada</text></svg>
+          <div class="txt">
+            <div class="label">Prazo final <span class="pill">11/03/2027</span></div>
+            <div class="big" id="days-left">–<small>dias</small></div>
+            <div class="sub" id="countdown"></div>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="label"><span class="pill orange">Mensal</span> Líder do mês</div>
+          <div class="value" id="monthly-prize"></div>
+          <div class="sub">Dezembro, janeiro e fevereiro · equipes do Brasil</div>
+        </div>
+        <div class="stat">
+          <div class="label"><span class="pill orange">Final</span> Top 3 Brasil · vouchers StemOS</div>
+          <div class="prize-list" id="final-prize"></div>
+          <div class="sub">Ranking Brasil em 11/03/2027</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button data-tab="br" class="active">🇧🇷 Brasil <span class="count" id="count-br"></span></button>
+        <button data-tab="global" data-icon="globe">Global <span class="count" id="count-all"></span></button>
+        <button data-tab="month" data-icon="calendar">Mensal</button>
+      </div>
+      <a class="btn accent" href="enviar.html" id="cta-send"></a>
+    </div>
+    <div class="chips hidden" id="month-chips"></div>
+    <p class="hint" id="board-hint"></p>
+    <div id="board"></div>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/leaderboard.js"></script>
+</body>
+</html>
