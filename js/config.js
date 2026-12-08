@@ -1,13 +1,13 @@
 // ============================================================
 // Configuração do FTC Skills
 // Preencha com os dados do seu projeto Supabase
-// (Supabase → Project Settings → API).
+// (Supabase → Project Settings → API Keys → Publishable key).
 // Enquanto estiver vazio, o site abre em MODO DEMONSTRAÇÃO
 // com dados fictícios, só para visualizar.
 // ============================================================
 window.FTC_CONFIG = {
-  SUPABASE_URL: '',        // ex.: 'https://abcdefgh.supabase.co'
-  SUPABASE_ANON_KEY: '',   // chave "anon public" (pode ficar pública)
+  SUPABASE_URL: 'https://sdppvcwafgrjidfnxrvo.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_BwJDcwLAJqYqq63WRCzzOg_3YfH5AW1', // chave publishable (pode ficar pública)
 
   // Datas do torneio (horário de Brasília)
   SEASON_START: '2026-12-01',
