@@ -1,6 +1,7 @@
 (async () => {
   await initPage('leaderboard');
   $('#monthly-prize').textContent = CFG.MONTHLY_PRIZE;
+  $('#auto-prize').textContent = CFG.AUTO_PRIZE;
   const medalColors = ['var(--gold)', 'var(--silver)', 'var(--bronze)'];
   $('#final-prize').innerHTML = CFG.FINAL_PRIZES.map((v, i) =>
     `<div><span class="m" style="background:${medalColors[i]}">${i + 1}</span><span class="v">${esc(v)}</span></div>`).join('');
@@ -44,16 +45,24 @@
   }
 
   const all = bestPerTeam(rows);
+  const allAuto = bestPerTeam(rows, 'official_auto_score');
+  let field = 'official_score';
+  const pts = r => r[field];
+  const unit = () => (field === 'official_auto_score' ? 'pts auto' : 'pts');
   $('#count-br').textContent = all.filter(r => r.team.country === 'BR').length;
   $('#count-all').textContent = all.length;
 
-  const playBtn = (r) => `<button class="play" title="Assistir" aria-label="Assistir vídeo" data-video="${esc(r.youtube_id)}" data-title="#${r.team.team_number} ${esc(r.team.team_name)} · ${r.official_score} pts">${icon('play')}</button>`;
+  const playBtn = (r) => `<button class="play" title="Assistir" aria-label="Assistir vídeo" data-video="${esc(r.youtube_id)}" data-title="#${r.team.team_number} ${esc(r.team.team_name)} · ${pts(r)} ${unit()}">${icon('play')}</button>`;
   const noPrize = t => (t.country !== 'BR' ? '<span class="badge noprize" title="Equipes de fora do Brasil não concorrem às premiações">sem premiação</span>' : '');
 
   function render() {
     let list, hint;
     chips.classList.toggle('hidden', tab !== 'month');
-    if (tab === 'br') {
+    field = tab === 'auto' ? 'official_auto_score' : 'official_score';
+    if (tab === 'auto') {
+      list = allAuto;
+      hint = `Melhor pontuação de autônomo aprovada de cada equipe (pontos feitos só no período autônomo). A melhor equipe brasileira em 11/03/2027 ganha voucher de ${CFG.AUTO_PRIZE} na stemOS.`;
+    } else if (tab === 'br') {
       list = all.filter(r => r.team.country === 'BR');
       hint = 'Melhor pontuação aprovada de cada equipe brasileira. Os 3 primeiros em 11/03/2027 recebem as premiações stemOS.';
     } else if (tab === 'global') {
@@ -82,14 +91,15 @@
     const prizeFor = (r, i) => {
       if (r.team.country !== 'BR') return '';
       if (tab === 'month') return i === 0 ? '<span class="pill prize">Voucher R$ 200</span>' : '';
+      if (tab === 'auto') return allAuto.find(x => x.team.country === 'BR') === r ? `<span class="pill prize">Voucher ${esc(CFG.AUTO_PRIZE)}</span>` : '';
       const brPos = tab === 'br' ? i : all.filter(x => x.team.country === 'BR').indexOf(r);
       return brPos >= 0 && brPos < 3 ? `<span class="pill prize">Voucher ${esc(CFG.FINAL_PRIZES[brPos])}</span>` : '';
     };
     board.innerHTML = `
       <div class="podium">${top.map((r, i) => `
-        <div class="card p${i + 1}" data-video="${esc(r.youtube_id)}" data-title="#${r.team.team_number} ${esc(r.team.team_name)} · ${r.official_score} pts">
+        <div class="card p${i + 1}" data-video="${esc(r.youtube_id)}" data-title="#${r.team.team_number} ${esc(r.team.team_name)} · ${pts(r)} ${unit()}">
           <div class="top"><div class="place"><span class="medal">${i + 1}</span>${places[i]} ${prizeFor(r, i)}</div>${playBtn(r)}</div>
-          <div class="pts">${r.official_score}<small>pts</small></div>
+          <div class="pts">${pts(r)}<small>${unit()}</small></div>
           <div class="team-cell">
             <div class="line1"><span class="num-chip">#${r.team.team_number}</span><span class="name">${esc(r.team.team_name)}</span>${noPrize(r.team)}</div>
             <div class="loc">${teamLocation(r.team)} · ${fmtDay(r.played_on)}</div>
@@ -97,14 +107,14 @@
         </div>`).join('')}
       </div>
       ${rest.length ? `<div class="card list">${rest.map((r, i) => `
-        <div class="row" data-video="${esc(r.youtube_id)}" data-title="#${r.team.team_number} ${esc(r.team.team_name)} · ${r.official_score} pts">
+        <div class="row" data-video="${esc(r.youtube_id)}" data-title="#${r.team.team_number} ${esc(r.team.team_name)} · ${pts(r)} ${unit()}">
           <div class="pos">${i + 4}</div>
           <div class="team-cell">
             <div class="line1"><span class="num-chip">#${r.team.team_number}</span><span class="name">${esc(r.team.team_name)}</span>${noPrize(r.team)}</div>
             <div class="loc">${teamLocation(r.team)}</div>
           </div>
           <div class="date">${fmtDay(r.played_on)}</div>
-          <div class="pts">${r.official_score}<small>pts</small></div>
+          <div class="pts">${pts(r)}<small>${unit()}</small></div>
           ${playBtn(r)}
         </div>`).join('')}</div>` : ''}`;
   }

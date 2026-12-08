@@ -20,6 +20,8 @@
       $('#auth-submit').textContent = mode === 'login' ? 'Entrar' : 'Criar conta';
       $('#password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
       $('#forgot').classList.toggle('hidden', mode !== 'login');
+      $('#password2-field').classList.toggle('hidden', mode === 'login');
+      $('#password2').required = mode !== 'login';
       msg.classList.add('hidden');
     }));
 
@@ -34,6 +36,7 @@
           const next = new URLSearchParams(location.search).get('next');
           location.href = next === 'enviar' ? 'enviar.html' : 'equipe.html';
         } else {
+          if (password !== $('#password2').value) throw new Error('As duas senhas não são iguais. Digite a mesma senha nos dois campos.');
           const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: new URL('equipe.html', location.href).href } });
           if (error) throw error;
           if (data.session) location.reload();
@@ -55,6 +58,7 @@
     $('#reset-view').classList.remove('hidden');
     $('#reset-form').addEventListener('submit', async e => {
       e.preventDefault();
+      if ($('#new-password').value !== $('#new-password2').value) return showAlert($('#reset-msg'), 'error', 'As duas senhas não são iguais. Digite a mesma senha nos dois campos.');
       const { error } = await sb.auth.updateUser({ password: $('#new-password').value });
       if (error) return showAlert($('#reset-msg'), 'error', friendlyError(error));
       history.replaceState(null, '', 'equipe.html');
@@ -118,7 +122,8 @@
         <div>
           <span class="badge ${s.status}">${label[s.status]}</span>
           <strong style="margin-left:6px">${s.status === 'approved' ? s.official_score : s.claimed_score} pts</strong>
-          ${s.status === 'approved' && s.official_score !== s.claimed_score ? `<span class="muted small">(informado: ${s.claimed_score})</span>` : ''}
+          <span class="muted small">· autônomo ${s.status === 'approved' ? s.official_auto_score : s.claimed_auto_score}</span>
+          ${s.status === 'approved' && (s.official_score !== s.claimed_score || s.official_auto_score !== s.claimed_auto_score) ? `<span class="muted small">(informado: ${s.claimed_score} / ${s.claimed_auto_score})</span>` : ''}
           <div class="small muted">Partida de ${fmtDay(s.played_on)} · enviado em ${fmtDateTime(s.created_at)}</div>
           ${s.review_note ? `<div class="small" style="margin-top:4px">💬 ${esc(s.review_note)}</div>` : ''}
         </div>

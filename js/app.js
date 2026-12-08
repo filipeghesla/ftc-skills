@@ -93,22 +93,23 @@ function countdownText() {
 
 // ---------- ranking ----------
 // Melhor envio aprovado de cada equipe; empate → quem enviou primeiro fica na frente.
-function bestPerTeam(rows) {
+// field = 'official_score' (total) ou 'official_auto_score' (autônomo).
+function bestPerTeam(rows, field = 'official_score') {
   const best = new Map();
   for (const r of rows) {
-    if (!r.team) continue;
+    if (!r.team || r[field] == null) continue;
     const key = r.team.team_number;
     const cur = best.get(key);
-    if (!cur || r.official_score > cur.official_score ||
-      (r.official_score === cur.official_score && r.created_at < cur.created_at)) best.set(key, r);
+    if (!cur || r[field] > cur[field] ||
+      (r[field] === cur[field] && r.created_at < cur.created_at)) best.set(key, r);
   }
-  return [...best.values()].sort((a, b) => b.official_score - a.official_score || a.created_at.localeCompare(b.created_at));
+  return [...best.values()].sort((a, b) => b[field] - a[field] || a.created_at.localeCompare(b.created_at));
 }
 
 async function fetchApproved() {
   if (DEMO) return demoRows();
   const { data, error } = await sb.from('submissions')
-    .select('id, official_score, youtube_id, played_on, created_at, team:teams(team_number, team_name, country, state, city)')
+    .select('id, official_score, official_auto_score, youtube_id, played_on, created_at, team:teams(team_number, team_name, country, state, city)')
     .eq('status', 'approved');
   if (error) throw error;
   return data;
@@ -140,6 +141,7 @@ const ICONS = {
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
   play: '<polygon points="6 3 20 12 6 21 6 3"/>',
   calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
   globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
   flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
   clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
@@ -164,27 +166,35 @@ async function initPage(active) {
   links.push(['enviar.html', 'Enviar vídeo', 'enviar', 'upload', 'cta']);
   const email = session?.user?.email || '';
   $('#site-header').outerHTML = `
-    <aside class="rail" aria-label="Navegação">
-      <a class="logo" href="index.html" title="FTC Skills">FTC</a>
-      ${links.map(([href, label, key, ic, cls]) =>
-        `<a href="${href}" class="item ${key === active ? 'active' : ''} ${cls || ''}" aria-label="${label}" ${key === active ? 'aria-current="page"' : ''}>${icon(ic)}<span class="tip">${label}</span></a>`).join('')}
-    </aside>
-    ${DEMO ? '<div class="demo-banner">Modo demonstração: dados fictícios. Configure o Supabase em <code>js/config.js</code> para colocar o site no ar.</div>' : ''}
-    <div class="topbar"><div class="container">
-      <div class="crumb"><span class="dot"></span>FTC Skills <span>·</span> <b>${PAGE_TITLES[active] || ''}</b></div>
-      <div class="right">${session
-        ? `<a class="user-chip" href="equipe.html" title="${esc(email)}"><span class="av">${esc(email.slice(0, 2).toUpperCase())}</span>Minha equipe</a>`
-        : `<a class="btn secondary small" href="equipe.html">${icon('login')} Entrar</a>`}</div>
-    </div></div>`;
+    <header class="site-header"><div class="container">
+      <a class="brand" href="index.html" aria-label="FTC Skills, página inicial">
+        <span class="mark" aria-hidden="true"><i></i><i></i></span>
+        <span class="word">FTC<br><b>Skills</b></span>
+      </a>
+      <span class="season"><span class="dot"></span>Temporada 2026–27</span>
+      <nav class="nav" aria-label="Navegação">
+        ${links.filter(l => l[4] !== 'cta').map(([href, label, key]) =>
+          `<a href="${href}" class="${key === active ? 'active' : ''}" ${key === active ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
+        <a class="btn dark small" href="enviar.html">Enviar vídeo ↗</a>
+      </nav>
+    </div></header>
+    ${DEMO ? '<div class="demo-banner">Modo demonstração: dados fictícios. Configure o Supabase em <code>js/config.js</code> para colocar o site no ar.</div>' : ''}`;
   $('#site-footer').outerHTML = `
     <footer class="site-footer"><div class="container">
-      <a class="sponsor" href="https://stemos.com.br" target="_blank" rel="noopener" aria-label="stemOS, patrocinadora da premiação">
-        <span>Premiação</span><img src="img/stemos-logo.png" alt="stemOS · Next Level Robotics" width="124" height="50">
-      </a>
-      <div class="foot-text">
-        <div>FTC Skills · Temporada 2026–27${CFG.INSTAGRAM_URL ? ` · <a href="${esc(CFG.INSTAGRAM_URL)}" target="_blank" rel="noopener">Instagram</a>` : ''}</div>
-        <div>Torneio independente, sem afiliação oficial com a <i>FIRST</i>®.</div>
+      <div class="foot-cols">
+        <div>
+          <div class="foot-title">FTC Skills</div>
+          <nav class="foot-nav">
+            <a href="index.html">Leaderboard</a><a href="regras.html">Regras</a><a href="enviar.html">Enviar vídeo</a>
+            <a href="https://ftcbrasil.com.br" target="_blank" rel="noopener">FTC Brasil ↗</a>
+            ${CFG.INSTAGRAM_URL ? `<a href="${esc(CFG.INSTAGRAM_URL)}" target="_blank" rel="noopener">Instagram ↗</a>` : ''}
+          </nav>
+        </div>
+        <a class="sponsor" href="https://stemos.com.br" target="_blank" rel="noopener" aria-label="stemOS, patrocinadora da premiação">
+          <span>Premiação</span><img src="img/stemos-logo.png" alt="stemOS · Next Level Robotics" width="124" height="50">
+        </a>
       </div>
+      <p class="foot-legal">Site feito pela stemOS. Torneio independente, sem afiliação oficial com a <i>FIRST</i>®. <i>FIRST</i>® e <i>FIRST</i>® Tech Challenge são marcas registradas da For Inspiration and Recognition of Science and Technology (<i>FIRST</i>).</p>
     </div></footer>`;
   return { session, admin };
 }
@@ -221,8 +231,8 @@ function demoRows() {
   const rows = [];
   teams.forEach((team, i) => {
     const day = 2 + (i % 6);
-    rows.push({ id: i, official_score: scores[i], youtube_id: ids[i % 3], played_on: `2026-12-0${day}`, created_at: `2026-12-0${day}T15:00:00Z`, team });
-    if (i % 2 === 0) rows.push({ id: 100 + i, official_score: scores[i] - 25, youtube_id: ids[(i + 1) % 3], played_on: '2026-11-28', created_at: '2026-11-28T15:00:00Z', team });
+    rows.push({ id: i, official_score: scores[i], official_auto_score: Math.round(scores[i] * .35) - i, youtube_id: ids[i % 3], played_on: `2026-12-0${day}`, created_at: `2026-12-0${day}T15:00:00Z`, team });
+    if (i % 2 === 0) rows.push({ id: 100 + i, official_score: scores[i] - 25, official_auto_score: Math.round(scores[i] * .4), youtube_id: ids[(i + 1) % 3], played_on: '2026-11-28', created_at: '2026-11-28T15:00:00Z', team });
   });
   return rows;
 }

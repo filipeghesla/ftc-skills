@@ -58,13 +58,17 @@
     if (num !== team.team_number) return showAlert(msg, 'error', `O número da equipe precisa ser o mesmo do cadastro (#${team.team_number}). Se estiver errado, corrija em "Minha equipe".`);
     if ($('#contact_phone').value.replace(/\D/g, '').length < 8) return showAlert(msg, 'error', 'Informe um telefone válido, com DDD.');
 
+    const total = Number($('#claimed_score').value), auto = Number($('#claimed_auto_score').value);
+    if (auto > total) return showAlert(msg, 'error', 'A pontuação do autônomo não pode ser maior que a pontuação total.');
+
     $('#send').disabled = true;
     const { error } = await sb.rpc('submit_video', {
       p_video_url: url,
       p_youtube_id: id,
       p_team_name: $('#team_name').value.trim(),
       p_team_number: num,
-      p_claimed_score: Number($('#claimed_score').value),
+      p_claimed_score: total,
+      p_claimed_auto_score: auto,
       p_played_on: $('#played_on').value,
       p_contact_name: $('#contact_name').value.trim(),
       p_contact_email: $('#contact_email').value.trim(),
@@ -81,7 +85,7 @@
       await refreshQuota();
       return;
     }
-    for (const k of ['video_url', 'claimed_score', 'notes']) $('#' + k).value = '';
+    for (const k of ['video_url', 'claimed_score', 'claimed_auto_score', 'notes']) $('#' + k).value = '';
     $$('#submit-form input[type=checkbox]').forEach(c => (c.checked = false));
     preview.innerHTML = '';
     $('#played_on').value = todayBRT();

@@ -33,11 +33,11 @@
             <p class="small" style="margin:8px 0 0"><a href="${esc(s.video_url)}" target="_blank" rel="noopener noreferrer">Abrir no YouTube ↗</a></p></div>
           <div>
             <span class="badge ${s.status}">${label[s.status]}</span>
-            <h3 style="margin-top:8px"><span style="color:var(--accent-2)">#${t.team_number}</span> ${esc(t.team_name)}</h3>
+            <h3 style="margin-top:8px"><span style="color:var(--blue)">#${t.team_number}</span> ${esc(t.team_name)}</h3>
             <div class="small muted">${teamLocation(t)}${t.country !== 'BR' ? ' · <span class="badge noprize">sem premiação</span>' : ''}</div>
             <dl class="kv">
               <dt>Nº informado</dt><dd><b>#${s.team_number}</b> · ${esc(s.team_name)}${numMismatch ? ' <span class="badge rejected">diferente do cadastro</span>' : ''}</dd>
-              <dt>Pontos informados</dt><dd><b>${s.claimed_score}</b></dd>
+              <dt>Pontos informados</dt><dd><b>${s.claimed_score}</b> total · <b>${s.claimed_auto_score}</b> no autônomo</dd>
               <dt>Data da partida</dt><dd>${fmtDay(s.played_on)}</dd>
               <dt>Enviado em</dt><dd>${fmtDateTime(s.created_at)}</dd>
               <dt>Responsável</dt><dd>${esc(pv.contact_name || '—')}</dd>
@@ -49,7 +49,10 @@
               ${s.reviewed_at ? `<dt>Revisado em</dt><dd>${fmtDateTime(s.reviewed_at)}</dd>` : ''}
             </dl>
             <div class="alert info" style="margin:0 0 14px">Antes de aprovar, confira: número <b>#${s.team_number}</b> visível no robô, vídeo sem cortes, câmera única com a arena inteira, placar e cronômetro na tela.</div>
-            <div class="field"><label>Pontuação oficial</label><input type="number" class="score-in" min="0" max="9999" value="${s.official_score ?? s.claimed_score}"></div>
+            <div class="grid-2">
+              <div class="field"><label>Pontuação oficial (total)</label><input type="number" class="score-in" min="0" max="9999" value="${s.official_score ?? s.claimed_score}"></div>
+              <div class="field"><label>Pontuação oficial (autônomo)</label><input type="number" class="auto-in" min="0" max="9999" value="${s.official_auto_score ?? s.claimed_auto_score}"></div>
+            </div>
             <div class="field"><label>Comentário para a equipe <span class="muted">(obrigatório ao reprovar)</span></label><textarea class="note-in" maxlength="1000">${esc(s.review_note || '')}</textarea></div>
             <div class="btn-row">
               ${s.status !== 'approved' ? '<button class="btn ok" data-act="approved">✓ Aprovar</button>' : '<button class="btn secondary" data-act="approved">Salvar pontuação</button>'}
@@ -69,12 +72,14 @@
     const card = btn.closest('[data-id]');
     const act = btn.dataset.act;
     const score = Number($('.score-in', card).value);
+    const auto = Number($('.auto-in', card).value);
     const note = $('.note-in', card).value.trim();
     const msg = $('.msg', card);
     if (act === 'rejected' && !note) return showAlert(msg, 'error', 'Escreva o motivo da reprovação para a equipe.');
     if (act === 'approved' && !(Number.isInteger(score) && score >= 0)) return showAlert(msg, 'error', 'Pontuação inválida.');
+    if (act === 'approved' && !(Number.isInteger(auto) && auto >= 0 && auto <= score)) return showAlert(msg, 'error', 'Pontuação do autônomo inválida (precisa ser entre 0 e o total).');
 
-    const patch = { status: act, review_note: note || null, official_score: act === 'approved' ? score : null };
+    const patch = { status: act, review_note: note || null, official_score: act === 'approved' ? score : null, official_auto_score: act === 'approved' ? auto : null };
     $$('button', card).forEach(b => (b.disabled = true));
     const { error } = await sb.from('submissions').update(patch).eq('id', card.dataset.id);
     if (error) { $$('button', card).forEach(b => (b.disabled = false)); return showAlert(msg, 'error', error.message); }
