@@ -146,6 +146,13 @@ drop trigger if exists submissions_before_update on public.submissions;
 create trigger submissions_before_update before update on public.submissions
 for each row execute function public.submissions_before_update();
 
+-- ---------- Acesso da API (o RLS abaixo decide quais linhas cada um vê) ----------
+grant usage on schema public to anon, authenticated;
+grant select on public.teams, public.submissions to anon, authenticated;
+grant insert, update, delete on public.teams to authenticated;
+grant update, delete on public.submissions to authenticated;
+grant select on public.submission_private, public.admins to authenticated;
+
 -- ---------- Segurança (Row Level Security) ----------
 alter table public.teams       enable row level security;
 alter table public.admins      enable row level security;
