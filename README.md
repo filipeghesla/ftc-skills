@@ -69,6 +69,7 @@ O Supabase gratuito manda poucos e-mails por hora, o suficiente para testar. Par
 - **Prêmios (texto mensal, meses com prêmio, valores do Top 3), data de início, Instagram:** `js/config.js`
 - **Prazo final ou limite semanal:** mude em `js/config.js` **e** em `supabase/schema.sql` (funções `ftc_deadline` e `ftc_weekly_limit`), depois rode o SQL de novo.
 - **Regulamento:** `regras.html`
+- **Depois de mudar um arquivo `.js` ou `.css`:** aumente o número `?v=` nos links das páginas `.html` (por exemplo, de `?v=2` para `?v=3`). Sem isso, quem já visitou o site pode continuar vendo a versão antiga por até 10 minutos.
 
 ## Testar localmente
 
