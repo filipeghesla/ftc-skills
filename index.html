@@ -7,8 +7,8 @@
   <meta name="description" content="Torneio online de FTC: envie o vídeo da sua melhor partida solo e dispute o leaderboard do Brasil e global.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300..900&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <div id="site-header"></div>
@@ -33,7 +33,7 @@
         <div class="stat">
           <div class="label"><span class="pill orange">Final</span> Top 3 Brasil · vouchers stemOS</div>
           <div class="prize-list" id="final-prize"></div>
-          <div class="sub">Ranking Brasil em 11/03/2027</div>
+          <div class="sub">Ranking Brasil em 11/03/2027 · + <b id="auto-prize"></b> para o melhor autônomo</div>
         </div>
       </div>
     </section>
@@ -43,6 +43,7 @@
         <button data-tab="br" class="active">🇧🇷 Brasil <span class="count" id="count-br"></span></button>
         <button data-tab="global" data-icon="globe">Global <span class="count" id="count-all"></span></button>
         <button data-tab="month" data-icon="calendar">Mensal</button>
+        <button data-tab="auto" data-icon="bot">Autônomo</button>
       </div>
       <a class="btn accent" href="enviar.html" id="cta-send"></a>
     </div>
@@ -53,8 +54,8 @@
   <div id="site-footer"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="js/config.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
-  <script src="js/leaderboard.js?v=4"></script>
+  <script src="js/config.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
+  <script src="js/leaderboard.js?v=5"></script>
 </body>
 </html>

@@ -6,8 +6,8 @@
   <title>FTC Skills — Enviar vídeo</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300..900&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <div id="site-header"></div>
@@ -36,8 +36,10 @@
           <div class="field"><label for="team_number">Número da equipe *</label><input id="team_number" type="number" required min="1" max="999999">
             <div class="small muted" style="margin-top:6px">Precisa ser o mesmo número que aparece no robô no vídeo.</div></div>
         </div>
-        <div class="grid-2">
-          <div class="field"><label for="claimed_score">Pontuação realizada *</label><input id="claimed_score" type="number" min="0" max="9999" required></div>
+        <div class="grid-3">
+          <div class="field"><label for="claimed_score">Pontuação total *</label><input id="claimed_score" type="number" min="0" max="9999" required></div>
+          <div class="field"><label for="claimed_auto_score">Pontuação do autônomo *</label><input id="claimed_auto_score" type="number" min="0" max="9999" required>
+            <div class="small muted" style="margin-top:6px">Só os pontos do período autônomo, já incluídos no total.</div></div>
           <div class="field"><label for="played_on">Data da partida *</label><input id="played_on" type="date" required></div>
         </div>
         <div class="field"><label for="notes">Observações <span class="muted">(opcional)</span></label><textarea id="notes" maxlength="1000" placeholder="Ex.: penalidades, detalhes que ajudam na revisão"></textarea></div>
@@ -69,8 +71,8 @@
   <div id="site-footer"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="js/config.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
-  <script src="js/submit.js?v=4"></script>
+  <script src="js/config.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
+  <script src="js/submit.js?v=5"></script>
 </body>
 </html>
