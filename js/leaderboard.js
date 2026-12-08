@@ -82,7 +82,7 @@
     };
     board.innerHTML = `
       <div class="podium">${top.map((r, i) => `
-        <div class="card p${i + 1}">
+        <div class="card p${i + 1}" data-video="${esc(r.youtube_id)}" data-title="#${r.team.team_number} ${esc(r.team.team_name)} · ${r.official_score} pts">
           <div class="top"><div class="place"><span class="medal">${i + 1}</span>${places[i]} ${prizeFor(r, i)}</div>${playBtn(r)}</div>
           <div class="pts">${r.official_score}<small>pts</small></div>
           <div class="team-cell">
@@ -92,7 +92,7 @@
         </div>`).join('')}
       </div>
       ${rest.length ? `<div class="card list">${rest.map((r, i) => `
-        <div class="row">
+        <div class="row" data-video="${esc(r.youtube_id)}" data-title="#${r.team.team_number} ${esc(r.team.team_name)} · ${r.official_score} pts">
           <div class="pos">${i + 4}</div>
           <div class="team-cell">
             <div class="line1"><span class="num-chip">#${r.team.team_number}</span><span class="name">${esc(r.team.team_name)}</span>${noPrize(r.team)}</div>
