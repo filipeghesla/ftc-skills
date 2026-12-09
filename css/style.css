@@ -173,6 +173,10 @@ code { background: var(--surface-2); border: 1px solid var(--line); padding: 1px
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
 .chip { padding: 6px 13px; font-size: .84rem; }
 .hint { color: var(--muted); font-size: .88rem; margin: 0 0 16px; max-width: 760px; }
+.board-search { width: 100%; max-width: 420px; margin: 0 0 16px; padding: 10px 14px; font: inherit; font-size: .95rem; color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 4px; }
+.board-search:focus { outline: none; border-color: var(--ink); }
+.search-count { margin: 0 0 10px; }
+.more { display: flex; justify-content: center; margin-top: 16px; }
 
 /* ---------- pódio ---------- */
 .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
