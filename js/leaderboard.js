@@ -2,6 +2,7 @@
   await initPage('leaderboard');
   $('#monthly-prize').textContent = CFG.MONTHLY_PRIZE;
   $('#auto-prize').textContent = CFG.AUTO_PRIZE;
+  $('#final-extras').textContent = CFG.FINAL_EXTRAS;
   const medalColors = ['var(--gold)', 'var(--silver)', 'var(--bronze)'];
   $('#final-prize').innerHTML = CFG.FINAL_PRIZES.map((v, i) =>
     `<div><span class="m" style="background:${medalColors[i]}">${i + 1}</span><span class="v">${esc(v)}</span></div>`).join('');
@@ -61,10 +62,10 @@
     field = tab === 'auto' ? 'official_auto_score' : 'official_score';
     if (tab === 'auto') {
       list = allAuto;
-      hint = `Melhor pontuação de autônomo aprovada de cada equipe (pontos feitos só no período autônomo). A melhor equipe brasileira em 11/03/2027 ganha voucher de ${CFG.AUTO_PRIZE} na stemOS.`;
+      hint = `Melhor pontuação de autônomo aprovada de cada equipe (pontos feitos só no período autônomo). A melhor equipe brasileira em 11/03/2027 ganha voucher de ${CFG.AUTO_PRIZE} na stemOS, troféu e orange banner FTC.`;
     } else if (tab === 'br') {
       list = all.filter(r => r.team.country === 'BR');
-      hint = 'Melhor pontuação aprovada de cada equipe brasileira. Os 3 primeiros em 11/03/2027 recebem as premiações stemOS.';
+      hint = 'Melhor pontuação aprovada de cada equipe brasileira. Os 3 primeiros em 11/03/2027 recebem voucher stemOS, troféu e orange banner FTC.';
     } else if (tab === 'global') {
       list = all;
       hint = 'Todas as equipes, de qualquer país. Equipes de fora do Brasil aparecem no ranking, mas não concorrem às premiações.';

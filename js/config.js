@@ -17,7 +17,8 @@ window.FTC_CONFIG = {
   // Premiação (só equipes do Brasil são elegíveis)
   MONTHLY_PRIZE: 'Voucher de R$ 200 na stemOS + destaque nas redes sociais',
   PRIZE_MONTHS: ['2026-12', '2027-01', '2027-02'],   // meses com prêmio de líder do mês
-  FINAL_PRIZES: ['R$ 1.000', 'R$ 500', 'R$ 300'],
-  AUTO_PRIZE: 'R$ 300',                 // melhor pontuação de autônomo no prazo final    // vouchers stemOS para 1º, 2º e 3º no prazo final
+  FINAL_PRIZES: ['R$ 1.000', 'R$ 500', 'R$ 300'],   // vouchers stemOS para 1º, 2º e 3º no prazo final
+  AUTO_PRIZE: 'R$ 300',                             // melhor pontuação de autônomo no prazo final
+  FINAL_EXTRAS: 'troféu + orange banner FTC',       // além do voucher, para os 4 premiados finais (top 3 + autônomo)
   INSTAGRAM_URL: '', // ex.: 'https://instagram.com/seu_perfil'
 };
