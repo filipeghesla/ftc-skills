@@ -37,6 +37,10 @@
 
   let rows = [];
   let tab = 'br';
+  let query = '';
+  let expanded = false;
+  const PAGE = 20;   // quantas posições aparecem antes do "Mostrar mais"
+  const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const board = $('#board');
 
   try {
@@ -88,29 +92,9 @@
       return;
     }
 
-    const top = list.slice(0, 3), rest = list.slice(3);
-    const places = ['1º lugar', '2º lugar', '3º lugar'];
-    const prizeFor = (r, i) => {
-      if (r.team.country !== 'BR') return '';
-      if (tab === 'month') return i === 0 ? '<span class="pill prize">Voucher R$ 200</span>' : '';
-      if (tab === 'auto') return allAuto.find(x => x.team.country === 'BR') === r ? `<span class="pill prize">Voucher ${esc(CFG.AUTO_PRIZE)}</span>` : '';
-      const brPos = tab === 'br' ? i : all.filter(x => x.team.country === 'BR').indexOf(r);
-      return brPos >= 0 && brPos < 3 ? `<span class="pill prize">Voucher ${esc(CFG.FINAL_PRIZES[brPos])}</span>` : '';
-    };
-    board.innerHTML = `
-      <div class="podium">${top.map((r, i) => `
-        <div class="card p${i + 1}" data-video="${esc(r.youtube_id)}" data-title="#${r.team.team_number} ${esc(r.team.team_name)} · ${pts(r)} ${unit()}">
-          <div class="top"><div class="place"><span class="medal">${i + 1}</span>${places[i]} ${prizeFor(r, i)}</div>${playBtn(r)}</div>
-          <div class="pts">${pts(r)}<small>${unit()}</small></div>
-          <div class="team-cell">
-            <div class="line1"><span class="num-chip">#${r.team.team_number}</span><span class="name">${esc(r.team.team_name)}</span>${noPrize(r.team)}</div>
-            <div class="loc">${teamLocation(r.team)} · ${fmtDay(r.played_on)}</div>
-          </div>
-        </div>`).join('')}
-      </div>
-      ${rest.length ? `<div class="card list">${rest.map((r, i) => `
+    const rowHtml = (r, pos) => `
         <div class="row" data-video="${esc(r.youtube_id)}" data-title="#${r.team.team_number} ${esc(r.team.team_name)} · ${pts(r)} ${unit()}">
-          <div class="pos">${i + 4}</div>
+          <div class="pos">${pos}</div>
           <div class="team-cell">
             <div class="line1"><span class="num-chip">#${r.team.team_number}</span><span class="name">${esc(r.team.team_name)}</span>${noPrize(r.team)}</div>
             <div class="loc">${teamLocation(r.team)}</div>
@@ -118,18 +102,50 @@
           <div class="date">${fmtDay(r.played_on)}</div>
           <div class="pts">${pts(r)}<small>${unit()}</small></div>
           ${playBtn(r)}
-        </div>`).join('')}</div>` : ''}`;
+        </div>`;
+
+    // busca: lista simples com a posição real de cada equipe encontrada
+    if (query) {
+      const q = norm(query);
+      const hits = list.map((r, i) => ({ r, pos: i + 1 }))
+        .filter(({ r }) => String(r.team.team_number).includes(q) || norm(r.team.team_name).includes(q));
+      board.innerHTML = hits.length
+        ? `<p class="small muted search-count">${hits.length} ${hits.length === 1 ? 'equipe encontrada' : 'equipes encontradas'}</p>
+           <div class="card list">${hits.map(({ r, pos }) => rowHtml(r, pos)).join('')}</div>`
+        : `<div class="empty">Nenhuma equipe encontrada para “${esc(query)}” nesta aba.</div>`;
+      return;
+    }
+
+    const top = list.slice(0, 3), rest = list.slice(3);
+    const shown = expanded ? rest : rest.slice(0, PAGE - 3);
+    const hidden = rest.length - shown.length;
+    const places = ['1º lugar', '2º lugar', '3º lugar'];
+    board.innerHTML = `
+      <div class="podium">${top.map((r, i) => `
+        <div class="card p${i + 1}" data-video="${esc(r.youtube_id)}" data-title="#${r.team.team_number} ${esc(r.team.team_name)} · ${pts(r)} ${unit()}">
+          <div class="top"><div class="place"><span class="medal">${i + 1}</span>${places[i]}</div>${playBtn(r)}</div>
+          <div class="pts">${pts(r)}<small>${unit()}</small></div>
+          <div class="team-cell">
+            <div class="line1"><span class="num-chip">#${r.team.team_number}</span><span class="name">${esc(r.team.team_name)}</span>${noPrize(r.team)}</div>
+            <div class="loc">${teamLocation(r.team)} · ${fmtDay(r.played_on)}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+      ${shown.length ? `<div class="card list">${shown.map((r, i) => rowHtml(r, i + 4)).join('')}</div>` : ''}
+      ${hidden > 0 ? `<div class="more"><button class="btn" id="show-more">Mostrar mais ${hidden} ${hidden === 1 ? 'equipe' : 'equipes'}</button></div>` : ''}`;
   }
 
   $$('.tabs button').forEach(b => b.addEventListener('click', () => {
     $$('.tabs button').forEach(x => x.classList.toggle('active', x === b));
-    tab = b.dataset.tab; render();
+    tab = b.dataset.tab; expanded = false; render();
   }));
   chips.addEventListener('click', e => {
     const c = e.target.closest('[data-ym]'); if (!c) return;
-    const [y, m] = c.dataset.ym.split('-').map(Number); month = { y, m }; render();
+    const [y, m] = c.dataset.ym.split('-').map(Number); month = { y, m }; expanded = false; render();
   });
+  $('#board-search').addEventListener('input', e => { query = e.target.value.trim(); render(); });
   board.addEventListener('click', e => {
+    if (e.target.closest('#show-more')) { expanded = true; render(); return; }
     const btn = e.target.closest('[data-video]');
     if (btn) openVideo(btn.dataset.video, btn.dataset.title);
   });
