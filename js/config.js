@@ -19,6 +19,7 @@ window.FTC_CONFIG = {
   PRIZE_MONTHS: ['2026-12', '2027-01', '2027-02'],   // meses com prêmio de líder do mês
   FINAL_PRIZES: ['R$ 1.000', 'R$ 500', 'R$ 300'],   // vouchers stemOS para 1º, 2º e 3º no prazo final
   AUTO_PRIZE: 'R$ 300',                             // melhor pontuação de autônomo no prazo final
-  FINAL_EXTRAS: 'troféu + orange banner FTC',       // além do voucher, para os 4 premiados finais (top 3 + autônomo)
+  FINAL_EXTRAS: 'troféu',                           // além do voucher, para os 4 premiados finais (top 3 + autônomo)
+  WINNER_EXTRA: 'orange banner FTC',                // só para o 1º lugar do ranking Brasil final
   INSTAGRAM_URL: '', // ex.: 'https://instagram.com/seu_perfil'
 };
