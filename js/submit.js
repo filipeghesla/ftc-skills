@@ -20,9 +20,11 @@
   $('#team_name').value = team.team_name;
   $('#team_number').value = team.team_number;
 
-  // preenche o responsável com o último envio da equipe
+  // preenche o responsável com o último envio DESTA equipe
+  // (o filtro por team_id é obrigatório: admins conseguem ler os contatos de todas as equipes)
   const { data: last } = await sb.from('submission_private')
-    .select('contact_name, contact_email, contact_phone, accepted_at')
+    .select('contact_name, contact_email, contact_phone, accepted_at, submissions!inner(team_id)')
+    .eq('submissions.team_id', session.user.id)
     .order('accepted_at', { ascending: false }).limit(1).maybeSingle();
   $('#contact_name').value = last?.contact_name || '';
   $('#contact_email').value = last?.contact_email || session.user.email || '';
